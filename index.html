@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Light — Agentic Contract Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F6F6F4;
+  --surface:#FFFFFF;
+  --surface2:#F0F0EE;
+  --border:#E0DFDA;
+  --border-strong:#B8B8B2;
+  --text:#0C0C0A;
+  --text2:#6B6B65;
+  --text3:#9C9C96;
+  --accent:#0C0C0A;
+  --ok:#1B6B3A;
+  --ok-bg:#EEF7F2;
+  --err:#8A1A1A;
+  --err-bg:#FDF0F0;
+  --warn:#7A5000;
+  --warn-bg:#FDF7EC;
+  --info:#1A3A6B;
+  --info-bg:#EEF2FD;
+  --r:6px;
+  --r-lg:10px;
+}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;min-height:100vh;padding-bottom:4rem}
+
+/* ── TOPNAV ── */
+.topnav{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:26px;height:26px;background:var(--text);border-radius:5px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:-0.5px}
+.logo-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--text);letter-spacing:-0.3px}
+.nav-center{font-size:13px;color:var(--text2);font-weight:400}
+.nav-right{font-size:12px;color:var(--text3)}
+
+/* ── TABS ── */
+.tabs-bar{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--surface);padding:0 32px}
+.tab{padding:12px 20px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;white-space:nowrap;user-select:none}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-bottom-color:var(--text)}
+
+/* ── LAYOUT ── */
+.content{max-width:960px;margin:0 auto;padding:32px 24px}
+.section{display:none}.section.active{display:block}
+
+/* ── SECTION HEADER ── */
+.section-header{margin-bottom:28px}
+.section-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.5px;margin-bottom:6px}
+.section-sub{font-size:14px;color:var(--text2);line-height:1.6}
+
+/* ── STEPPER ── */
+.stepper{display:flex;align-items:center;margin-bottom:28px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.step-item{flex:1;padding:12px 8px;text-align:center;cursor:pointer;border-right:1px solid var(--border);transition:background .12s;user-select:none}
+.step-item:last-child{border-right:none}
+.step-item:hover{background:var(--surface2)}
+.step-item.active{background:var(--text)}
+.step-item.done{background:var(--surface2)}
+.step-num{display:block;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text3);margin-bottom:2px}
+.step-label{font-size:10px;color:var(--text3);letter-spacing:.04em;text-transform:uppercase}
+.step-item.active .step-num,.step-item.active .step-label{color:#fff}
+.step-item.done .step-num,.step-item.done .step-label{color:var(--text)}
+
+/* ── PANELS ── */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px 28px;margin-bottom:14px}
+.panel-label{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
+
+/* ── DOC TYPE GRID ── */
+.doc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.doc-card{border:1px solid var(--border);border-radius:var(--r);padding:16px 12px;cursor:pointer;transition:border-color .12s,background .12s}
+.doc-card:hover{border-color:var(--border-strong)}
+.doc-card.sel{border-color:var(--text);background:var(--surface2)}
+.dc-badge{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--text);margin-bottom:10px}
+.doc-card.sel .dc-badge{background:var(--text);color:#fff;border-color:var(--text)}
+.dc-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.dc-desc{font-size:11px;color:var(--text3)}
+
+/* ── PARTY GRID ── */
+.party-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.party-card{border:1px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;transition:border-color .12s;display:flex;flex-direction:column;gap:4px}
+.party-card:hover{border-color:var(--border-strong)}
+.party-card.sel{border-color:var(--text);background:var(--surface2)}
+.party-avatar{width:32px;height:32px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:11px;font-weight:600;color:var(--text);margin-bottom:6px}
+.party-card.sel .party-avatar{background:var(--text);color:#fff;border-color:var(--text)}
+.party-name{font-size:13px;font-weight:500;color:var(--text)}
+.party-detail{font-size:11px;color:var(--text3)}
+.party-tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:3px;border:1px solid var(--border);color:var(--text2);background:var(--surface2);margin-top:4px;width:fit-content}
+
+/* ── FORM FIELDS ── */
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:.03em}
+.field input,.field select{height:36px;padding:0 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text);font-size:13px;font-family:inherit;transition:border-color .12s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--text)}
+.field input.err{border-color:#E24B4A;background:var(--err-bg)}
+.field-section-label{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px;padding-top:6px}
+
+/* ── FLAGS ── */
+.flag-block{display:flex;align-items:flex-start;gap:8px;padding:10px 14px;border-radius:var(--r);margin-bottom:10px;font-size:12px;line-height:1.5}
+.flag-block.err{background:var(--err-bg);color:var(--err);border:1px solid #F5C1C1}
+.flag-block.warn{background:var(--warn-bg);color:var(--warn);border:1px solid #F0D89A}
+.flag-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+
+/* ── CHECKLIST ── */
+.check-list{display:flex;flex-direction:column;gap:6px}
+.check-item{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:var(--r);font-size:13px}
+.check-item.pass{background:var(--ok-bg);color:var(--ok)}
+.check-item.fail{background:var(--err-bg);color:var(--err)}
+.check-item.warn{background:var(--warn-bg);color:var(--warn)}
+.check-dot{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.pass .check-dot{background:var(--ok);color:#fff}
+.fail .check-dot{background:var(--err);color:#fff}
+.warn .check-dot{background:var(--warn);color:#fff}
+.check-note{margin-left:auto;font-size:11px;opacity:.7;font-family:'JetBrains Mono',monospace}
+.score-row{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;color:var(--text2)}
+.score-badge{padding:4px 14px;border-radius:20px;font-family:'Syne',sans-serif;font-size:13px;font-weight:600}
+.score-100{background:var(--ok-bg);color:var(--ok)}
+.score-med{background:var(--warn-bg);color:var(--warn)}
+.score-low{background:var(--err-bg);color:var(--err)}
+
+/* ── STEP 4: DOC PREVIEW + CHATBOT ── */
+.review-layout{display:grid;grid-template-columns:1fr 380px;gap:16px;min-height:520px}
+.doc-preview-wrap{display:flex;flex-direction:column;gap:8px}
+.doc-preview-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r) var(--r) 0 0}
+.doc-preview-header-title{font-size:12px;font-weight:500;color:var(--text2)}
+.version-badge{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);background:var(--border);padding:2px 7px;border-radius:3px}
+.doc-pre{font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.75;color:var(--text);background:var(--surface);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r);padding:14px 16px;overflow-y:auto;max-height:420px;white-space:pre-wrap;word-break:break-word}
+.flag-span{background:#FEF3C7;color:#7A5000;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:500;border:1px solid #F0D89A}
+.filled-span{background:var(--ok-bg);color:var(--ok);padding:1px 5px;border-radius:3px;font-size:10px}
+
+/* ── CHATBOT ── */
+.chat-wrap{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;background:var(--surface)}
+.chat-header{padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:space-between}
+.chat-header-title{font-size:13px;font-weight:500;color:var(--text)}
+.chat-status{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ok)}
+.chat-dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:330px;max-height:330px}
+.msg{display:flex;flex-direction:column;gap:3px;max-width:92%}
+.msg.agent{align-self:flex-start}
+.msg.user{align-self:flex-end}
+.msg-label{font-size:10px;color:var(--text3);padding:0 4px}
+.msg-user .msg-label{text-align:right}
+.msg-bubble{padding:10px 13px;border-radius:var(--r);font-size:12px;line-height:1.6;color:var(--text)}
+.msg.agent .msg-bubble{background:var(--surface2);border:1px solid var(--border)}
+.msg.user .msg-bubble{background:var(--text);color:#fff}
+.chat-input-wrap{padding:10px;border-top:1px solid var(--border);display:flex;gap:8px;background:var(--surface2)}
+.chat-input{flex:1;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);font-size:12px;font-family:inherit;color:var(--text)}
+.chat-input:focus{outline:none;border-color:var(--text)}
+.chat-send{height:36px;padding:0 14px;background:var(--text);color:#fff;border:none;border-radius:var(--r);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:opacity .12s}
+.chat-send:hover{opacity:.85}
+.chat-send:disabled{opacity:.4;cursor:not-allowed}
+.typing-indicator{display:flex;gap:3px;align-items:center;padding:8px 12px}
+.typing-indicator span{width:5px;height:5px;border-radius:50%;background:var(--text3);animation:bounce .9s infinite}
+.typing-indicator span:nth-child(2){animation-delay:.15s}
+.typing-indicator span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* ── STEP 5: SEND ── */
+.docusign-card{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px}
+.ds-logo{width:40px;height:40px;border-radius:7px;background:#0A2B6B;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.5px;flex-shrink:0}
+.ds-url{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text2);margin-top:2px}
+.ds-status-badge{margin-left:auto;padding:4px 12px;border-radius:20px;border:1px solid var(--border);font-size:11px;color:var(--text2);background:var(--warn-bg);border-color:#F0D89A;color:var(--warn)}
+.email-card{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.email-head{background:var(--surface2);padding:12px 16px;border-bottom:1px solid var(--border)}
+.email-row{font-size:12px;padding:3px 0;display:flex;gap:10px;color:var(--text2)}
+.email-row-label{width:50px;flex-shrink:0;font-weight:500}
+.email-row-val{color:var(--text);font-weight:400}
+.email-body-content{padding:20px;font-size:13px;line-height:1.75;color:var(--text)}
+.email-cta{display:inline-block;margin:12px 0;background:var(--text);color:#fff;padding:9px 20px;border-radius:var(--r);font-size:13px;font-weight:500;text-decoration:none;cursor:pointer}
+.email-sig{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--text2);line-height:1.8}
+.next-steps-box{margin-top:14px;padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--text);border-radius:0 var(--r) var(--r) 0;font-size:12px;line-height:1.7;color:var(--text2)}
+.next-steps-box strong{color:var(--text);font-weight:500}
+
+/* ── CONFIRM SENT ── */
+.sent-confirm{margin-top:14px;padding:14px;background:var(--ok-bg);border:1px solid #9FD4B8;border-radius:var(--r);font-size:13px;color:var(--ok);font-weight:500;display:flex;align-items:center;gap:10px}
+
+/* ── ACTIONS ── */
+.action-bar{display:flex;gap:10px;margin-top:20px}
+.btn{height:36px;padding:0 18px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;transition:opacity .12s,background .12s;border:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{opacity:.88}
+.btn-primary{background:var(--text);color:#fff}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border-strong)}
+.btn-secondary:hover{background:var(--surface2)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2)}
+.btn-confirm{background:var(--ok);color:#fff}
+
+/* ── WORKFLOW SVG WRAPPER ── */
+.diagram-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;overflow-x:auto;margin-top:16px}
+.diagram-wrap svg{display:block;max-width:100%;height:auto}
+
+/* ── PSEUDOCODE ── */
+.code-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-top:16px}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.code-header-title{font-size:12px;font-weight:500;color:var(--text2)}
+.code-lang-badge{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);background:var(--border);padding:2px 8px;border-radius:3px}
+pre.code-block{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.85;padding:20px 24px;color:var(--text);overflow-x:auto;tab-size:2}
+.kw{color:#0A2B6B;font-weight:500}
+.fn{color:#1B6B3A;font-weight:500}
+.str{color:#7A5000}
+.cmt{color:var(--text3);font-style:italic}
+.num{color:#8A1A1A}
+
+/* ── LEGEND ── */
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:16px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* ── PILL TAG ── */
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px}
+
+/* ── METADATA CHIPS ── */
+.meta-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.meta-chip{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:4px 12px;font-size:12px;color:var(--text2)}
+.meta-chip strong{color:var(--text);font-weight:500}
+
+/* ── WORKFLOW PROGRESS (step 4) ── */
+.wf-progress{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin-bottom:16px;font-size:11px}
+.wf-node{padding:5px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);color:var(--text2);font-weight:500;white-space:nowrap}
+.wf-node.done{background:var(--text);color:#fff;border-color:var(--text)}
+.wf-node.current{background:var(--surface2);border-color:var(--text);color:var(--text)}
+.wf-arrow{color:var(--border-strong);padding:0 4px;font-size:12px}
+
+/* ── ADD PARTY FORM ── */
+.add-party-section{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.add-party-label{font-size:12px;color:var(--text3);margin-bottom:10px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .review-layout{grid-template-columns:1fr}
+  .doc-grid{grid-template-columns:1fr 1fr}
+  .tabs-bar{padding:0 16px;overflow-x:auto}
+  .topnav{padding:0 16px}
+  .content{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="logo" href="#">
+    <div class="logo-mark">L</div>
+    <span class="logo-name">Light</span>
+  </a>
+  <span class="nav-center">Agentic Contract Automation</span>
+  <span class="nav-right">Case study · Raphaël Bouchet</span>
+</nav>
+
+<div class="tabs-bar">
+  <div class="tab active" onclick="showTab('prototype')">Prototype</div>
+  <div class="tab" onclick="showTab('workflow')">Architecture</div>
+  <div class="tab" onclick="showTab('compliance')">Compliance Engine</div>
+</div>
+
+<div class="content">
+
+<!-- ═══════════ TAB 1: PROTOTYPE ═══════════ -->
+<div id="tab-prototype" class="section active">
+  <div class="section-header">
+    <div class="section-title">Contract automation system</div>
+    <div class="section-sub">From document selection to signed counterparty — fully agentic, human-in-the-loop where it matters.</div>
+  </div>
+
+  <div class="stepper" id="stepper">
+    <div class="step-item active" onclick="goStep(0)"><span class="step-num">01</span><span class="step-label">Type</span></div>
+    <div class="step-item" onclick="goStep(1)"><span class="step-num">02</span><span class="step-label">Party</span></div>
+    <div class="step-item" onclick="goStep(2)"><span class="step-num">03</span><span class="step-label">Auto-fill</span></div>
+    <div class="step-item" onclick="goStep(3)"><span class="step-num">04</span><span class="step-label">Validate</span></div>
+    <div class="step-item" onclick="goStep(4)"><span class="step-num">05</span><span class="step-label">Review</span></div>
+    <div class="step-item" onclick="goStep(5)"><span class="step-num">06</span><span class="step-label">Send</span></div>
+  </div>
+
+  <!-- STEP 0 -->
+  <div id="s0" class="panel">
+    <div class="panel-label">Select document type</div>
+    <div class="doc-grid">
+      <div class="doc-card sel" id="dt-NDA" onclick="selectDocType('NDA')">
+        <div class="dc-badge">NDA</div>
+        <div class="dc-name">Non-disclosure</div>
+        <div class="dc-desc">UK jurisdiction · 2-yr confidentiality</div>
+      </div>
+      <div class="doc-card" id="dt-MSA" onclick="selectDocType('MSA')">
+        <div class="dc-badge">MSA</div>
+        <div class="dc-name">Master services</div>
+        <div class="dc-desc">SaaS terms · Net 30 · 30-day notice</div>
+      </div>
+      <div class="doc-card" id="dt-SOW" onclick="selectDocType('SOW')">
+        <div class="dc-badge">SOW</div>
+        <div class="dc-name">Statement of work</div>
+        <div class="dc-desc">Project scope · deliverables · timeline</div>
+      </div>
+      <div class="doc-card" id="dt-EMP" onclick="selectDocType('EMP')">
+        <div class="dc-badge">EMP</div>
+        <div class="dc-name">Employment</div>
+        <div class="dc-desc">UK employment law · PAYE · IP assignment</div>
+      </div>
+    </div>
+    <div class="action-bar"><button class="btn btn-primary" onclick="goStep(1)">Continue →</button></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div id="s1" class="panel" style="display:none">
+    <div class="panel-label">Select counterparty</div>
+    <div class="party-grid" id="party-grid"></div>
+    <div class="add-party-section">
+      <div class="add-party-label">New counterparty (not in database)</div>
+      <div class="field-grid">
+        <div class="field"><label>Full name / Company</label><input type="text" id="new-name" placeholder="e.g. Acme Ltd" /></div>
+        <div class="field"><label>Email address</label><input type="email" id="new-email" placeholder="contact@..." /></div>
+      </div>
+    </div>
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="goStep(0)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(2)">Auto-fill fields →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div id="s2" class="panel" style="display:none">
+    <div class="meta-chips" id="s2-chips"></div>
+    <div class="field-section-label">Light — disclosing party</div>
+    <div class="field-grid">
+      <div class="field"><label>Representative</label><input type="text" id="f-rep" value="Martina Porubcova" /></div>
+      <div class="field"><label>Email</label><input type="email" id="f-rep-email" value="martina@light.ai" /></div>
+    </div>
+    <div class="field-grid">
+      <div class="field"><label>Registered address</label><input type="text" id="f-hq" value="5 New Street Square, London, EC4A 3TW" /></div>
+      <div class="field"><label>Effective date</label><input type="date" id="f-date" class="err" /></div>
+    </div>
+    <div class="field-section-label" style="margin-top:6px">Counterparty — receiving party</div>
+    <div class="field-grid">
+      <div class="field"><label>Name</label><input type="text" id="f-cp-name" /></div>
+      <div class="field"><label>Email</label><input type="email" id="f-cp-email" /></div>
+    </div>
+    <div class="field-grid">
+      <div class="field"><label>Address</label><input type="text" id="f-cp-addr" /></div>
+      <div class="field"><label id="f-extra-label">Confidentiality period</label><input type="text" id="f-extra-val" value="2 years" /></div>
+    </div>
+    <div id="msa-extra" style="display:none">
+      <div class="field-grid">
+        <div class="field"><label>Contract value (GBP)</label><input type="text" id="f-value" placeholder="e.g. 48,000" /></div>
+        <div class="field"><label>Payment terms</label><input type="text" id="f-payment" value="Net 30" /></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Term (months)</label><input type="text" id="f-term" value="12" /></div>
+        <div class="field"><label>Termination notice</label><input type="text" id="f-termination" value="30 days written notice" /></div>
+      </div>
+    </div>
+    <div id="f-date-flag" class="flag-block err" style="margin-top:12px">
+      <span class="flag-icon">⚠</span>
+      <div><strong>Critical flag:</strong> Effective date is required for legal validity under English law (s.1 Contracts (Rights of Third Parties) Act 1999). Enter a date to clear this flag.</div>
+    </div>
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="goStep(1)">← Back</button>
+      <button class="btn btn-primary" onclick="runValidation()">Run legal validation →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="s3" class="panel" style="display:none">
+    <div class="panel-label">UK legal compliance checklist</div>
+    <div class="check-list" id="checklist-output"></div>
+    <div class="score-row">
+      <span>Compliance score</span>
+      <span id="score-pill" class="score-badge score-100">100%</span>
+    </div>
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="goStep(2)">← Back</button>
+      <button class="btn btn-primary" id="to-review-btn" onclick="goStep(4)">Open review →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: REVIEW + CHATBOT -->
+  <div id="s4" style="display:none">
+    <div class="panel" style="padding-bottom:14px">
+      <div class="panel-label">Workflow progress</div>
+      <div class="wf-progress">
+        <div class="wf-node done">Draft</div><div class="wf-arrow">›</div>
+        <div class="wf-node done">Auto-fill</div><div class="wf-arrow">›</div>
+        <div class="wf-node done">Validate</div><div class="wf-arrow">›</div>
+        <div class="wf-node current">Human review</div><div class="wf-arrow">›</div>
+        <div class="wf-node">Approve</div><div class="wf-arrow">›</div>
+        <div class="wf-node">Sign</div><div class="wf-arrow">›</div>
+        <div class="wf-node">Ledger</div>
+      </div>
+    </div>
+    <div class="review-layout">
+      <div class="doc-preview-wrap">
+        <div class="doc-preview-header">
+          <span class="doc-preview-header-title" id="preview-title">NDA — Raphaël Bouchet</span>
+          <span class="version-badge" id="doc-version">v1.0</span>
+        </div>
+        <div class="doc-pre" id="doc-text"></div>
+      </div>
+      <div class="chat-wrap">
+        <div class="chat-header">
+          <span class="chat-header-title">Review agent</span>
+          <span class="chat-status"><span class="chat-dot"></span>Active</span>
+        </div>
+        <div class="chat-messages" id="chat-msgs"></div>
+        <div class="chat-input-wrap">
+          <input class="chat-input" id="chat-input" placeholder='e.g. "extend confidentiality to 3 years"' onkeydown="if(event.key==='Enter')sendChat()" />
+          <button class="chat-send" id="chat-send-btn" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+    <div class="action-bar" style="margin-top:16px">
+      <button class="btn btn-secondary" onclick="goStep(3)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(5)">Approve &amp; generate signature link →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: SEND -->
+  <div id="s5" style="display:none">
+    <div class="panel">
+      <div class="panel-label">DocuSign envelope</div>
+      <div class="docusign-card">
+        <div class="ds-logo">DS</div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--text)" id="ds-title">NDA — Raphaël Bouchet</div>
+          <div class="ds-url" id="ds-url">https://docusign.light.ai/envelope/nda_rb_2025</div>
+        </div>
+        <div class="ds-status-badge">Awaiting signature</div>
+      </div>
+      <div class="email-card">
+        <div class="email-head">
+          <div class="email-row"><span class="email-row-label">From</span><span class="email-row-val">Martina Porubcova &lt;martina@light.ai&gt;</span></div>
+          <div class="email-row"><span class="email-row-label">To</span><span class="email-row-val" id="em-to">—</span></div>
+          <div class="email-row"><span class="email-row-label">Subject</span><span class="email-row-val" id="em-subject">—</span></div>
+        </div>
+        <div class="email-body-content" id="em-body"></div>
+      </div>
+      <div class="next-steps-box" style="margin-top:14px">
+        <strong>Auto-scheduled post-signature:</strong> Document stored in contract ledger · 30-day payment reminder (if MSA) · Contract health review at month 6 · Audit trail created and immutable
+      </div>
+    </div>
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="goStep(4)">← Back</button>
+      <button class="btn btn-confirm" id="send-btn" onclick="confirmSend()">Confirm send</button>
+    </div>
+    <div class="sent-confirm" id="sent-confirm" style="display:none">
+      <span style="font-size:18px">✓</span>
+      Email sent · DocuSign envelope dispatched · Audit trail created · Ledger notified
+    </div>
+  </div>
+</div><!-- /tab-prototype -->
+
+
+<!-- ═══════════ TAB 2: WORKFLOW DIAGRAM ═══════════ -->
+<div id="tab-workflow" class="section">
+  <div class="section-header">
+    <div class="section-title">System architecture</div>
+    <div class="section-sub">End-to-end agentic pipeline — from document selection to post-signature integrations. Dashed nodes are future-state integrations with Light's own platform.</div>
+  </div>
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 820 660" xmlns="http://www.w3.org/2000/svg" style="width:100%;font-family:'DM Sans',sans-serif">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+          <path d="M1,1 L7,3 L1,5" fill="none" stroke="#B8B8B2" stroke-width="1.2"/>
+        </marker>
+        <marker id="arr-dark" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+          <path d="M1,1 L7,3 L1,5" fill="none" stroke="#6B6B65" stroke-width="1.2"/>
+        </marker>
+        <marker id="arr-light" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+          <path d="M1,1 L7,3 L1,5" fill="none" stroke="#C8C8C3" stroke-width="1.2"/>
+        </marker>
+      </defs>
+
+      <!-- ── DATA SOURCES (left col) ── -->
+      <!-- Template Bank -->
+      <rect x="20" y="158" width="140" height="42" rx="6" fill="#F0F0EE" stroke="#E0DFDA" stroke-width="1"/>
+      <text x="90" y="176" text-anchor="middle" font-size="10" font-weight="500" fill="#6B6B65">Template bank</text>
+      <text x="90" y="190" text-anchor="middle" font-size="9" fill="#9C9C96">NDA · MSA · SOW · EMP</text>
+
+      <!-- Light DB -->
+      <rect x="20" y="254" width="140" height="42" rx="6" fill="#F0F0EE" stroke="#E0DFDA" stroke-width="1"/>
+      <text x="90" y="272" text-anchor="middle" font-size="10" font-weight="500" fill="#6B6B65">Light database</text>
+      <text x="90" y="286" text-anchor="middle" font-size="9" fill="#9C9C96">CRM · counterparties · team</text>
+
+      <!-- Rules Engine -->
+      <rect x="20" y="350" width="140" height="42" rx="6" fill="#F0F0EE" stroke="#E0DFDA" stroke-width="1"/>
+      <text x="90" y="368" text-anchor="middle" font-size="10" font-weight="500" fill="#6B6B65">Rules engine</text>
+      <text x="90" y="382" text-anchor="middle" font-size="9" fill="#9C9C96">UK clause schemas</text>
+
+      <!-- ── MAIN FLOW (center) ── -->
+      <!-- 1. User Input -->
+      <rect x="280" y="30" width="260" height="50" rx="8" fill="#0C0C0A" stroke="#0C0C0A"/>
+      <text x="410" y="51" text-anchor="middle" font-size="12" font-weight="600" fill="#FFFFFF">User</text>
+      <text x="410" y="67" text-anchor="middle" font-size="10" fill="#AAAAAA">Select document type + counterparty</text>
+
+      <!-- 2. Template + Autofill -->
+      <rect x="280" y="142" width="260" height="50" rx="8" fill="#FFFFFF" stroke="#0C0C0A" stroke-width="1.5"/>
+      <text x="410" y="163" text-anchor="middle" font-size="12" font-weight="500" fill="#0C0C0A">Template pull + auto-fill</text>
+      <text x="410" y="179" text-anchor="middle" font-size="10" fill="#6B6B65">Agent populates all standard fields</text>
+
+      <!-- 3. Legal Validator -->
+      <rect x="280" y="238" width="260" height="50" rx="8" fill="#FFFFFF" stroke="#0C0C0A" stroke-width="1.5"/>
+      <text x="410" y="259" text-anchor="middle" font-size="12" font-weight="500" fill="#0C0C0A">Legal validation</text>
+      <text x="410" y="275" text-anchor="middle" font-size="10" fill="#6B6B65">UK clause checklist · flags critical gaps</text>
+
+      <!-- 4a. Human Review -->
+      <rect x="280" y="334" width="118" height="50" rx="8" fill="#FFFFFF" stroke="#0C0C0A" stroke-width="1.5"/>
+      <text x="339" y="355" text-anchor="middle" font-size="11" font-weight="500" fill="#0C0C0A">Human review</text>
+      <text x="339" y="370" text-anchor="middle" font-size="9" fill="#6B6B65">Email notification</text>
+
+      <!-- 4b. AI Agent -->
+      <rect x="422" y="334" width="118" height="50" rx="8" fill="#FFFFFF" stroke="#0C0C0A" stroke-width="1.5"/>
+      <text x="481" y="355" text-anchor="middle" font-size="11" font-weight="500" fill="#0C0C0A">AI review agent</text>
+      <text x="481" y="370" text-anchor="middle" font-size="9" fill="#6B6B65">Chatbot · iterates clauses</text>
+
+      <!-- 5. Sign + Send -->
+      <rect x="280" y="430" width="260" height="50" rx="8" fill="#0C0C0A" stroke="#0C0C0A"/>
+      <text x="410" y="451" text-anchor="middle" font-size="12" font-weight="600" fill="#FFFFFF">Sign + send</text>
+      <text x="410" y="467" text-anchor="middle" font-size="10" fill="#AAAAAA">DocuSign envelope · counterparty email</text>
+
+      <!-- ── DATA SOURCES (right col) ── -->
+      <!-- DocuSign API -->
+      <rect x="660" y="350" width="140" height="42" rx="6" fill="#F0F0EE" stroke="#E0DFDA" stroke-width="1"/>
+      <text x="730" y="368" text-anchor="middle" font-size="10" font-weight="500" fill="#6B6B65">DocuSign API</text>
+      <text x="730" y="382" text-anchor="middle" font-size="9" fill="#9C9C96">e-signature · audit cert</text>
+
+      <!-- Email Service -->
+      <rect x="660" y="430" width="140" height="42" rx="6" fill="#F0F0EE" stroke="#E0DFDA" stroke-width="1"/>
+      <text x="730" y="448" text-anchor="middle" font-size="10" font-weight="500" fill="#6B6B65">Email service</text>
+      <text x="730" y="462" text-anchor="middle" font-size="9" fill="#9C9C96">SendGrid · Mailgun</text>
+
+      <!-- ── FUTURE INTEGRATIONS (dashed) ── -->
+      <rect x="60" y="560" width="700" height="82" rx="8" fill="#F6F6F4" stroke="#C8C8C3" stroke-width="1" stroke-dasharray="5,3"/>
+      <text x="410" y="580" text-anchor="middle" font-size="10" font-weight="500" fill="#9C9C96" letter-spacing="0.05em">FUTURE INTEGRATIONS — Light platform</text>
+
+      <!-- Future nodes -->
+      <rect x="75" y="590" width="110" height="34" rx="5" fill="#FFFFFF" stroke="#C8C8C3" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="130" y="611" text-anchor="middle" font-size="10" fill="#9C9C96">General ledger</text>
+
+      <rect x="200" y="590" width="110" height="34" rx="5" fill="#FFFFFF" stroke="#C8C8C3" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="255" y="611" text-anchor="middle" font-size="10" fill="#9C9C96">CRM / Salesforce</text>
+
+      <rect x="325" y="590" width="110" height="34" rx="5" fill="#FFFFFF" stroke="#C8C8C3" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="380" y="611" text-anchor="middle" font-size="10" fill="#9C9C96">Slack alerts</text>
+
+      <rect x="450" y="590" width="110" height="34" rx="5" fill="#FFFFFF" stroke="#C8C8C3" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="505" y="611" text-anchor="middle" font-size="10" fill="#9C9C96">Payroll / tax</text>
+
+      <rect x="575" y="590" width="110" height="34" rx="5" fill="#FFFFFF" stroke="#C8C8C3" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="630" y="611" text-anchor="middle" font-size="10" fill="#9C9C96">Audit dashboard</text>
+
+      <!-- ══ ARROWS ══ -->
+      <!-- 1→2 -->
+      <line x1="410" y1="80" x2="410" y2="138" stroke="#0C0C0A" stroke-width="1.5" marker-end="url(#arr-dark)"/>
+      <!-- 2→3 -->
+      <line x1="410" y1="192" x2="410" y2="234" stroke="#0C0C0A" stroke-width="1.5" marker-end="url(#arr-dark)"/>
+      <!-- 3→4a -->
+      <line x1="370" y1="288" x2="350" y2="330" stroke="#0C0C0A" stroke-width="1.5" marker-end="url(#arr-dark)"/>
+      <!-- 3→4b -->
+      <line x1="450" y1="288" x2="470" y2="330" stroke="#0C0C0A" stroke-width="1.5" marker-end="url(#arr-dark)"/>
+      <!-- 4a↔4b bidirectional -->
+      <line x1="398" y1="359" x2="424" y2="359" stroke="#0C0C0A" stroke-width="1.2" marker-end="url(#arr-dark)"/>
+      <line x1="424" y1="368" x2="398" y2="368" stroke="#0C0C0A" stroke-width="1.2" marker-end="url(#arr-dark)"/>
+      <!-- Feedback loop 4→3 -->
+      <path d="M540,359 Q570,359 570,263 Q570,238 544,238" fill="none" stroke="#B8B8B2" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+      <!-- 4a→5 -->
+      <line x1="339" y1="384" x2="370" y2="426" stroke="#0C0C0A" stroke-width="1.5" marker-end="url(#arr-dark)"/>
+      <!-- 4b→5 -->
+      <line x1="468" y1="384" x2="446" y2="426" stroke="#0C0C0A" stroke-width="1.5" marker-end="url(#arr-dark)"/>
+      <!-- 5→future (dashed) -->
+      <line x1="410" y1="480" x2="410" y2="556" stroke="#C8C8C3" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+      <!-- Data sources → nodes (dashed left) -->
+      <line x1="160" y1="179" x2="276" y2="167" stroke="#B8B8B2" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+      <line x1="160" y1="275" x2="276" y2="262" stroke="#B8B8B2" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+      <line x1="160" y1="371" x2="276" y2="371" stroke="#B8B8B2" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+      <!-- 5→DocuSign -->
+      <line x1="540" y1="451" x2="656" y2="371" stroke="#B8B8B2" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+      <!-- 5→Email -->
+      <line x1="540" y1="462" x2="656" y2="454" stroke="#B8B8B2" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#0C0C0A"></div>Core agent flow</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#E0DFDA;border:1px solid #B8B8B2"></div>Data sources / external APIs</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#F6F6F4;border:1px dashed #C8C8C3"></div>Future integrations (Light platform)</div>
+    <div class="legend-item" style="gap:8px"><svg width="24" height="10"><line x1="0" y1="5" x2="24" y2="5" stroke="#B8B8B2" stroke-width="1" stroke-dasharray="4,2"/></svg>Async / feedback loops</div>
+  </div>
+</div><!-- /tab-workflow -->
+
+
+<!-- ═══════════ TAB 3: COMPLIANCE ENGINE ═══════════ -->
+<div id="tab-compliance" class="section">
+  <div class="section-header">
+    <div class="section-title">Compliance validation engine</div>
+    <div class="section-sub">Pseudocode for the legal validation layer. In production this runs server-side before the document reaches the human reviewer — every clause is checked against a jurisdiction-specific schema before any human time is spent on review.</div>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-header-title">validateContract — compliance engine</span>
+      <span class="code-lang-badge">TypeScript / pseudocode</span>
+    </div>
+    <pre class="code-block"><span class="cmt">/**
+ * Light Contract Automation — Compliance Validation Engine
+ *
+ * Runs immediately after auto-fill, before human review.
+ * Returns a ValidationResult with a score, flag list, and
+ * a ready_for_review gate. Critical flags block progression.
+ */</span>
+
+<span class="kw">type</span> Severity  = <span class="str">"CRITICAL"</span> | <span class="str">"WARNING"</span> | <span class="str">"INFO"</span>
+<span class="kw">type</span> DocType   = <span class="str">"NDA"</span> | <span class="str">"MSA"</span> | <span class="str">"SOW"</span> | <span class="str">"EMP"</span>
+
+<span class="kw">interface</span> ValidationFlag {
+  severity:     Severity
+  field:        <span class="kw">string</span>
+  message:      <span class="kw">string</span>
+  autofix:      <span class="kw">boolean</span>
+  suggested?:   <span class="kw">string</span>   <span class="cmt">// pre-drafted replacement text</span>
+}
+
+<span class="kw">interface</span> ValidationResult {
+  valid:           <span class="kw">boolean</span>   <span class="cmt">// no CRITICAL flags</span>
+  score:           <span class="kw">number</span>    <span class="cmt">// 0–100</span>
+  flags:           ValidationFlag[]
+  ready_for_review:<span class="kw">boolean</span>   <span class="cmt">// score ≥ 80</span>
+  version:         <span class="kw">string</span>    <span class="cmt">// e.g. "v1.0"</span>
+}
+
+<span class="cmt">// ── Clause schemas per document type ─────────────────────────</span>
+<span class="kw">const</span> SCHEMAS: <span class="kw">Record</span>&lt;DocType, ClauseSchema[]&gt; = {
+
+  NDA: [
+    { field: <span class="str">"parties"</span>,            required: <span class="kw">true</span>,  severity: <span class="str">"CRITICAL"</span>,
+      validate: (v) =&gt; v.disclosing &amp;&amp; v.receiving,
+      message:  <span class="str">"Both parties must be clearly named and addressed"</span> },
+
+    { field: <span class="str">"effective_date"</span>,      required: <span class="kw">true</span>,  severity: <span class="str">"CRITICAL"</span>,
+      validate: (v) =&gt; isValidDate(v),
+      message:  <span class="str">"Effective date required — English law demands certainty of terms"</span> },
+
+    { field: <span class="str">"confidentiality_period"</span>, required: <span class="kw">true</span>, severity: <span class="str">"CRITICAL"</span>,
+      validate: (v) =&gt; {
+        <span class="kw">const</span> years = extractYears(v)
+        <span class="kw">if</span> (years === <span class="kw">null</span>) <span class="kw">return false</span>
+        <span class="kw">if</span> (years &gt; <span class="num">5</span>) <span class="kw">throw</span> ValidationFlag({
+          severity: <span class="str">"WARNING"</span>,
+          message:  <span class="str">`${years}-year period may be unenforceable — consider max 5 yrs`</span>
+        })
+        <span class="kw">return true</span>
+      },
+      message: <span class="str">"Confidentiality period must be stated in years (Light standard: 2)"</span> },
+
+    { field: <span class="str">"governing_law"</span>,       required: <span class="kw">true</span>,  severity: <span class="str">"CRITICAL"</span>,
+      validate: (v) =&gt; v.includes(<span class="str">"England and Wales"</span>),
+      message:  <span class="str">"Jurisdiction must be 'England and Wales' per Light standard"</span>,
+      suggested: <span class="str">"This Agreement shall be governed by the laws of England and Wales."</span> },
+
+    { field: <span class="str">"signature_blocks"</span>,    required: <span class="kw">true</span>,  severity: <span class="str">"CRITICAL"</span>,
+      validate: (v) =&gt; v.light &amp;&amp; v.counterparty,
+      message:  <span class="str">"DocuSign signature fields required for both parties"</span>,
+      autofix:  <span class="kw">true</span> },
+
+    { field: <span class="str">"exclusions"</span>,          required: <span class="kw">false</span>, severity: <span class="str">"WARNING"</span>,
+      validate: (v) =&gt; v !== <span class="kw">null</span>,
+      message:  <span class="str">"Standard exclusions clause missing (public domain, prior knowledge)"</span>,
+      autofix:  <span class="kw">true</span> }
+  ],
+
+  MSA: [
+    { field: <span class="str">"parties"</span>,            required: <span class="kw">true</span>,  severity: <span class="str">"CRITICAL"</span>,
+      validate: (v) =&gt; v.provider &amp;&amp; v.client,
+      message:  <span class="str">"Service provider and client must be clearly identified"</span> },
+
+    { field: <span class="str">"effective_date"</span>,      required: <span class="kw">true</span>,  severity: <span class="str">"CRITICAL"</span>,
+      validate: (v) =&gt; isValidDate(v),
+      message:  <span class="str">"Effective date required for contract to be legally binding"</span> },
+
+    { field: <span class="str">"payment_terms"</span>,       required: <span class="kw">true</span>,  severity: <span class="str">"CRITICAL"</span>,
+      validate: (v) =&gt; v.days &gt; <span class="num">0</span>,
+      message:  <span class="str">"Payment terms must specify days (Light standard: Net 30)"</span>,
+      suggested: <span class="str">"Invoices are due within 30 days of the date of invoice."</span> },
+
+    { field: <span class="str">"termination"</span>,         required: <span class="kw">true</span>,  severity: <span class="str">"CRITICAL"</span>,
+      validate: (v) =&gt; v.notice_days &gt; <span class="num">0</span>,
+      message:  <span class="str">"Termination clause must include notice period (Light standard: 30 days)"</span> },
+
+    { field: <span class="str">"limitation_of_liability"</span>, required: <span class="kw">true</span>, severity: <span class="str">"WARNING"</span>,
+      validate: (v) =&gt; v !== <span class="kw">null</span>,
+      message:  <span class="str">"Limitation of liability clause strongly recommended for SaaS contracts"</span> },
+
+    { field: <span class="str">"ip_ownership"</span>,        required: <span class="kw">true</span>,  severity: <span class="str">"WARNING"</span>,
+      validate: (v) =&gt; v.platform_retained &amp;&amp; v.client_data_retained,
+      message:  <span class="str">"IP clause must clarify platform ownership vs client data ownership"</span> },
+
+    { field: <span class="str">"governing_law"</span>,       required: <span class="kw">true</span>,  severity: <span class="str">"CRITICAL"</span>,
+      validate: (v) =&gt; v.includes(<span class="str">"England and Wales"</span>),
+      message:  <span class="str">"Jurisdiction must be 'England and Wales'"</span> }
+  ]
+}
+
+<span class="cmt">// ── Main validation function ──────────────────────────────────</span>
+<span class="kw">function</span> <span class="fn">validateContract</span>(
+  document:     ContractDocument,
+  jurisdiction: <span class="kw">string</span> = <span class="str">"england_wales"</span>
+): ValidationResult {
+
+  <span class="kw">const</span> flags: ValidationFlag[] = []
+  <span class="kw">const</span> schema = SCHEMAS[document.type]
+
+  <span class="kw">if</span> (!schema) {
+    <span class="kw">throw new</span> Error(<span class="str">`No validation schema found for type: ${document.type}`</span>)
+  }
+
+  <span class="cmt">// 1. Run each clause check</span>
+  <span class="kw">for</span> (<span class="kw">const</span> clause <span class="kw">of</span> schema) {
+    <span class="kw">const</span> fieldValue = document.<span class="fn">getField</span>(clause.field)
+
+    <span class="kw">if</span> (fieldValue === <span class="kw">null</span> || fieldValue === <span class="str">""</span>) {
+      flags.<span class="fn">push</span>({
+        severity:  clause.severity,
+        field:     clause.field,
+        message:   clause.message,
+        autofix:   clause.autofix ?? <span class="kw">false</span>,
+        suggested: clause.suggested
+      })
+      <span class="kw">continue</span>
+    }
+
+    <span class="kw">try</span> {
+      <span class="kw">const</span> valid = clause.<span class="fn">validate</span>(fieldValue)
+      <span class="kw">if</span> (!valid) {
+        flags.<span class="fn">push</span>({
+          severity:  clause.severity,
+          field:     clause.field,
+          message:   clause.message,
+          autofix:   clause.autofix ?? <span class="kw">false</span>,
+          suggested: clause.suggested
+        })
+      }
+    } <span class="kw">catch</span> (extraFlag) {
+      <span class="cmt">// validate() can throw an additional warning flag</span>
+      flags.<span class="fn">push</span>(extraFlag <span class="kw">as</span> ValidationFlag)
+    }
+  }
+
+  <span class="cmt">// 2. Cross-field checks</span>
+  <span class="kw">const</span> effectiveDate  = document.<span class="fn">getField</span>(<span class="str">"effective_date"</span>)
+  <span class="kw">const</span> expiryDate     = document.<span class="fn">getField</span>(<span class="str">"expiry_date"</span>)
+
+  <span class="kw">if</span> (effectiveDate &amp;&amp; expiryDate &amp;&amp; expiryDate &lt;= effectiveDate) {
+    flags.<span class="fn">push</span>({
+      severity: <span class="str">"CRITICAL"</span>,
+      field:    <span class="str">"expiry_date"</span>,
+      message:  <span class="str">"Expiry date must be after effective date"</span>,
+      autofix:  <span class="kw">false</span>
+    })
+  }
+
+  <span class="cmt">// 3. Score — each CRITICAL costs 25pts, WARNING costs 5pts</span>
+  <span class="kw">const</span> score = <span class="fn">calculateScore</span>(flags)
+
+  <span class="kw">return</span> {
+    valid:            flags.<span class="fn">filter</span>(f =&gt; f.severity === <span class="str">"CRITICAL"</span>).length === <span class="num">0</span>,
+    score,
+    flags,
+    ready_for_review: score &gt;= <span class="num">80</span>,
+    version:          <span class="str">"v1.0"</span>
+  }
+}
+
+<span class="kw">function</span> <span class="fn">calculateScore</span>(flags: ValidationFlag[]): <span class="kw">number</span> {
+  <span class="kw">const</span> deductions =
+    flags.<span class="fn">filter</span>(f =&gt; f.severity === <span class="str">"CRITICAL"</span>).length * <span class="num">25</span> +
+    flags.<span class="fn">filter</span>(f =&gt; f.severity === <span class="str">"WARNING"</span>).length  * <span class="num">5</span>
+
+  <span class="kw">return</span> Math.<span class="fn">max</span>(<span class="num">0</span>, <span class="num">100</span> - deductions)
+}
+
+<span class="cmt">// ── Auto-fix helper — applies suggested text for autofix=true flags</span>
+<span class="kw">function</span> <span class="fn">applyAutofixes</span>(
+  document: ContractDocument,
+  flags:    ValidationFlag[]
+): { document: ContractDocument; applied: <span class="kw">string</span>[] } {
+
+  <span class="kw">const</span> applied: <span class="kw">string</span>[] = []
+
+  <span class="kw">for</span> (<span class="kw">const</span> flag <span class="kw">of</span> flags.<span class="fn">filter</span>(f =&gt; f.autofix &amp;&amp; f.suggested)) {
+    document.<span class="fn">setField</span>(flag.field, flag.suggested!)
+    applied.<span class="fn">push</span>(<span class="str">`Auto-fixed: ${flag.field} → "${flag.suggested}"`</span>)
+  }
+
+  <span class="kw">return</span> { document, applied }
+}
+</pre>
+  </div>
+
+  <div style="margin-top:20px">
+    <div class="section-title" style="font-size:16px;margin-bottom:10px">Key design decisions</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="panel" style="padding:16px 20px">
+        <div style="font-size:12px;font-weight:500;margin-bottom:6px">Schema-first, not rule-list</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.65">Each document type has a typed schema. Adding a new doc type (e.g. Warrant Agreement) means adding a schema — no code changes to the validator itself. Fully extensible as Light's document volume grows.</div>
+      </div>
+      <div class="panel" style="padding:16px 20px">
+        <div style="font-size:12px;font-weight:500;margin-bottom:6px">CRITICAL vs WARNING gate</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.65">Only CRITICAL flags block the workflow. WARNING flags surface to the human reviewer but don't stop the clock. This prevents legal perfection from becoming the enemy of business velocity — a common failure in contract tooling.</div>
+      </div>
+      <div class="panel" style="padding:16px 20px">
+        <div style="font-size:12px;font-weight:500;margin-bottom:6px">Auto-fix for safe defaults</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.65">Non-critical missing clauses with known standard text (e.g. exclusions, signature blocks) are auto-fixed silently. The reviewer sees a clean document, not a list of mechanical fixes to approve. Saves 3–5 minutes per document.</div>
+      </div>
+      <div class="panel" style="padding:16px 20px">
+        <div style="font-size:12px;font-weight:500;margin-bottom:6px">Jurisdiction pinning</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.65">The validator hard-checks that jurisdiction equals "England and Wales" for all Light contracts. If a counterparty proposes a different governing law (e.g. New York), the flag escalates to legal counsel — deviations are never silently accepted.</div>
+      </div>
+    </div>
+  </div>
+</div><!-- /tab-compliance -->
+
+</div><!-- /content -->
+
+<script>
+const DB = {
+  counterparties: [
+    { id:1, name:"Raphaël Bouchet",      initials:"RB", email:"raphaelcujas@gmail.com",    addr:"4A Devonshire Mews North, London", phone:"+33651951989",    type:"individual", tag:"Candidate — NDA" },
+    { id:2, name:"Velocity F1 Racing",   initials:"VF", email:"legal@velocityf1.com",       addr:"Circuit House, Silverstone, NN12 8TN", phone:"+44 1327 857271", type:"company",    tag:"Client — MSA" },
+    { id:3, name:"Astra Capital",        initials:"AC", email:"ops@astracap.vc",            addr:"22 Bishopsgate, London, EC2N 4BQ", phone:"+44 20 7000 3300", type:"company",    tag:"Investor — Warrant" },
+    { id:4, name:"Sofia Hartmann",       initials:"SH", email:"s.hartmann@proton.me",       addr:"12 Friedrichstraße, Berlin, 10117", phone:"+49 30 12345678", type:"individual", tag:"New hire — Employment" }
+  ]
+};
+
+let state = { docType:"NDA", partyId:1, step:0, docVersion:"v1.0", versionNum:1 };
+
+// ── Tab switching ─────────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── Step navigation ───────────────────────────────────────────
+function goStep(n) {
+  // hide all steps
+  ['s0','s1','s2','s3','s4','s5'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  // update stepper
+  document.querySelectorAll('.step-item').forEach((el,i) => {
+    el.classList.remove('active','done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  });
+  // show current
+  const cur = document.getElementById('s'+n);
+  if (cur) cur.style.display = n >= 4 ? 'block' : 'block';
+
+  // init logic
+  if (n === 1) renderParties();
+  if (n === 2) fillAutofill();
+  if (n === 4) initReview();
+  if (n === 5) initSend();
+  state.step = n;
+}
+
+// ── Doc type selector ─────────────────────────────────────────
+function selectDocType(dt) {
+  ['NDA','MSA','SOW','EMP'].forEach(d => {
+    document.getElementById('dt-'+d).classList.toggle('sel', d === dt);
+  });
+  state.docType = dt;
+}
+
+// ── Party list ────────────────────────────────────────────────
+function renderParties() {
+  const g = document.getElementById('party-grid');
+  g.innerHTML = DB.counterparties.map(p => `
+    <div class="party-card ${p.id===state.partyId?'sel':''}" id="pc-${p.id}" onclick="selectParty(${p.id})">
+      <div class="party-avatar">${p.initials}</div>
+      <div class="party-name">${p.name}</div>
+      <div class="party-detail">${p.email}</div>
+      <div class="party-detail">${p.addr}</div>
+      <div class="party-tag">${p.tag}</div>
+    </div>`).join('');
+}
+
+function selectParty(id) {
+  state.partyId = id;
+  document.querySelectorAll('.party-card').forEach(c => c.classList.remove('sel'));
+  const card = document.getElementById('pc-'+id);
+  if (card) card.classList.add('sel');
+}
+
+// ── Auto-fill step 2 ──────────────────────────────────────────
+function fillAutofill() {
+  const p = DB.counterparties.find(x => x.id === state.partyId) || {};
+  const isMSA = state.docType === 'MSA';
+
+  const chips = document.getElementById('s2-chips');
+  chips.innerHTML = `
+    <div class="meta-chip">Type: <strong>${state.docType}</strong></div>
+    <div class="meta-chip">Party: <strong>${p.name||'—'}</strong></div>
+    <div class="meta-chip">Jurisdiction: <strong>England &amp; Wales</strong></div>
+    <div class="meta-chip">Template: <strong>v2.1</strong></div>`;
+
+  document.getElementById('f-cp-name').value  = p.name  || '';
+  document.getElementById('f-cp-email').value = p.email || '';
+  document.getElementById('f-cp-addr').value  = p.addr  || '';
+
+  document.getElementById('f-extra-label').textContent = isMSA ? 'Contract term' : 'Confidentiality period';
+  document.getElementById('f-extra-val').value = isMSA ? '12 months' : '2 years';
+  document.getElementById('msa-extra').style.display = isMSA ? 'block' : 'none';
+
+  // Watch date input
+  const dateEl = document.getElementById('f-date');
+  dateEl.addEventListener('input', function() {
+    this.classList.toggle('err', !this.value);
+    document.getElementById('f-date-flag').style.display = this.value ? 'none' : 'flex';
+  });
+}
+
+// ── Legal validation ──────────────────────────────────────────
+function runValidation() {
+  const dateVal  = document.getElementById('f-date').value;
+  const cpName   = document.getElementById('f-cp-name').value;
+  const isMSA    = state.docType === 'MSA';
+  const confPeriod = document.getElementById('f-extra-val').value;
+
+  const checks = [];
+
+  checks.push({ label:'Parties clearly identified', pass: !!cpName, note: cpName ? `Light + ${cpName}` : 'Counterparty name missing' });
+  checks.push({ label:'Effective date present',     pass: !!dateVal, note: dateVal || 'CRITICAL — required' });
+  checks.push({ label: isMSA ? 'Payment terms specified' : 'Confidentiality period defined',
+                pass: !!confPeriod, note: confPeriod || 'Missing' });
+  checks.push({ label:'Jurisdiction stated',        pass: true,  note: 'England and Wales ✓' });
+  checks.push({ label:'Governing law clause',       pass: true,  note: 'English law applies ✓' });
+  checks.push({ label:'Signature fields present',   pass: true,  note: 'DocuSign blocks included ✓' });
+  if (isMSA) {
+    checks.push({ label:'Termination clause',       pass: true,  note: '30 days written notice ✓' });
+    checks.push({ label:'Limitation of liability',  pass: true,  note: 'Standard cap clause ✓' });
+  }
+
+  const cl = document.getElementById('checklist-output');
+  cl.innerHTML = checks.map(c => {
+    const cls = c.pass ? 'pass' : 'fail';
+    return `<div class="check-item ${cls}">
+      <div class="check-dot">${c.pass ? '✓' : '✗'}</div>
+      <span>${c.label}</span>
+      <span class="check-note">${c.note}</span>
+    </div>`;
+  }).join('');
+
+  const passCount = checks.filter(c => c.pass).length;
+  const score = Math.round(passCount / checks.length * 100);
+  const pill = document.getElementById('score-pill');
+  pill.textContent = score + '% (' + passCount + '/' + checks.length + ')';
+  pill.className = 'score-badge ' + (score === 100 ? 'score-100' : score >= 75 ? 'score-med' : 'score-low');
+
+  document.getElementById('to-review-btn').textContent = score === 100 ? 'Open review →' : 'Open review (resolve flags in review) →';
+
+  goStep(3);
+}
+
+// ── Build document text ───────────────────────────────────────
+function buildDocText() {
+  const p = DB.counterparties.find(x => x.id === state.partyId) || {};
+  const dateVal = document.getElementById('f-date') ? document.getElementById('f-date').value : '';
+  const isMSA = state.docType === 'MSA';
+  const conf = document.getElementById('f-extra-val') ? document.getElementById('f-extra-val').value : '2 years';
+  const value = document.getElementById('f-value') ? (document.getElementById('f-value').value || '[TBD]') : '[TBD]';
+  const term = document.getElementById('f-term') ? (document.getElementById('f-term').value || '12') : '12';
+
+  const dateDisplay = dateVal ? dateVal : '[⚠ EFFECTIVE DATE MISSING]';
+
+  if (!isMSA) {
+    return `NON-DISCLOSURE AGREEMENT
+
+This Non-Disclosure Agreement ("Agreement") is entered into as of:
+  Effective Date: ${dateDisplay}
+
+between:
+
+  Light AI Ltd
+  5 New Street Square, London, EC4A 3TW
+  Represented by: Martina Porubcova (martina@light.ai)
+  ("Disclosing Party")
+
+and:
+
+  ${p.name || '[Receiving Party]'}
+  ${p.addr || '[Address]'}
+  ${p.email || '[Email]'}
+  ("Receiving Party")
+
+1.  CONFIDENTIAL INFORMATION
+    The Receiving Party agrees to hold in strict confidence all
+    non-public information disclosed by the Disclosing Party,
+    including without limitation: technical data, business plans,
+    product roadmaps, customer data, pricing, and financial information.
+
+2.  CONFIDENTIALITY PERIOD
+    This obligation shall remain in effect for a period of
+    ${conf} from the Effective Date, or until the information
+    enters the public domain through no breach of this Agreement.
+
+3.  OBLIGATIONS
+    The Receiving Party shall: (a) not disclose Confidential
+    Information to any third party without prior written consent;
+    (b) use it solely for the Permitted Purpose; (c) protect it
+    with at least the same standard of care as its own confidential
+    information, but no less than reasonable care.
+
+4.  EXCLUSIONS
+    This Agreement does not apply to information that: (a) is or
+    becomes publicly known without breach; (b) was rightfully known
+    prior to disclosure; (c) is independently developed without use
+    of Confidential Information; (d) is required to be disclosed by
+    law or court order, provided prompt written notice is given.
+
+5.  GOVERNING LAW & JURISDICTION
+    This Agreement shall be governed by and construed in accordance
+    with the laws of England and Wales. The parties irrevocably
+    submit to the exclusive jurisdiction of the courts of England
+    and Wales.
+
+6.  ENTIRE AGREEMENT
+    This Agreement constitutes the entire agreement between the
+    parties with respect to its subject matter and supersedes all
+    prior discussions, representations and undertakings.
+
+─────────────────────────────────────────────────────────────
+
+SIGNATURE BLOCK
+
+  Light AI Ltd                      ${p.name || 'Receiving Party'}
+  ____________________________      ____________________________
+  Martina Porubcova                 ${p.name || ''}
+  Authorised Signatory              Authorised Signatory
+  Date: __________________          Date: __________________
+
+  [DocuSign tag: LightSignature]    [DocuSign tag: PartySignature]`;
+  } else {
+    return `MASTER SERVICES AGREEMENT
+
+This Master Services Agreement ("Agreement") is entered into as of:
+  Effective Date: ${dateDisplay}
+
+between:
+
+  Light AI Ltd ("Service Provider")
+  5 New Street Square, London, EC4A 3TW
+  Represented by: Martina Porubcova (martina@light.ai)
+
+and:
+
+  ${p.name || '[Client]'} ("Client")
+  ${p.addr || '[Address]'}
+  ${p.email || '[Email]'}
+
+1.  SERVICES
+    Service Provider shall provide AI-native financial automation
+    software and related professional services as set out in each
+    Statement of Work ("SOW") executed under this Agreement.
+
+2.  FEES AND PAYMENT
+    Fees shall be as specified in each SOW. All invoices are due
+    within Net 30 days of the date of issue. Late payments shall
+    accrue interest at 8% per annum above the Bank of England base
+    rate (Late Payment of Commercial Debts Act 1998).
+    Initial contract value: GBP ${value} / ${term} months.
+
+3.  TERM AND TERMINATION
+    This Agreement commences on the Effective Date and shall
+    continue until terminated. Either party may terminate this
+    Agreement on 30 days written notice. Light may suspend
+    service immediately upon material breach or non-payment
+    exceeding 14 days.
+
+4.  INTELLECTUAL PROPERTY
+    Each party retains ownership of its pre-existing intellectual
+    property. Light retains all rights in its software, platform,
+    and algorithms. Client retains full ownership of its data at
+    all times. Client grants Light a limited licence to process
+    Client data solely to provide the Services.
+
+5.  LIMITATION OF LIABILITY
+    Neither party shall be liable for indirect, incidental, or
+    consequential damages. Light's total aggregate liability shall
+    not exceed the fees paid in the 12 months prior to the claim.
+
+6.  CONFIDENTIALITY
+    Each party agrees to keep confidential all non-public
+    information of the other party received under this Agreement,
+    with obligations surviving termination for 2 years.
+
+7.  GOVERNING LAW
+    This Agreement shall be governed by the laws of England and
+    Wales. The parties submit to exclusive jurisdiction of the
+    courts of England and Wales.
+
+─────────────────────────────────────────────────────────────
+
+SIGNATURE BLOCK
+
+  Light AI Ltd                      ${p.name || 'Client'}
+  ____________________________      ____________________________
+  Martina Porubcova                 ${p.name || ''}
+  Authorised Signatory              Authorised Signatory
+  Date: __________________          Date: __________________
+
+  [DocuSign tag: LightSignature]    [DocuSign tag: ClientSignature]`;
+  }
+}
+
+// ── Review step init ──────────────────────────────────────────
+function initReview() {
+  const p = DB.counterparties.find(x => x.id === state.partyId) || {};
+  const dateVal = document.getElementById('f-date') ? document.getElementById('f-date').value : '';
+  const isMSA = state.docType === 'MSA';
+
+  document.getElementById('preview-title').textContent = state.docType + ' — ' + (p.name||'Counterparty');
+  document.getElementById('doc-version').textContent = state.docVersion;
+
+  // Render document with inline flag highlights
+  const raw = buildDocText();
+  const el = document.getElementById('doc-text');
+  if (!dateVal) {
+    el.innerHTML = raw.replace('[⚠ EFFECTIVE DATE MISSING]',
+      '<span class="flag-span">⚠ EFFECTIVE DATE MISSING</span>');
+  } else {
+    el.textContent = raw;
+  }
+
+  // Init chatbot with opening message
+  const msgs = document.getElementById('chat-msgs');
+  if (msgs.children.length === 0) {
+    const hasDateFlag = !dateVal;
+    const score = hasDateFlag ? 75 : 100;
+    const critText = hasDateFlag
+      ? '\n\n⚠ Critical (1): Effective date is missing — required for legal validity under English law.'
+      : '\n\nNo critical flags. All required clauses are present.';
+
+    addAgentMsg(`I've reviewed the ${state.docType} for ${p.name||'the counterparty'}.\n\nCompliance score: ${score}/100.${critText}\n\nYou can ask me to modify any clause, flag a concern, or update terms. I'll iterate the document and increment the version.`);
+  }
+}
+
+// ── Chatbot ───────────────────────────────────────────────────
+function addAgentMsg(text) {
+  const msgs = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'msg agent';
+  div.innerHTML = `<span class="msg-label">Agent</span><div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addUserMsg(text) {
+  const msgs = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = `<span class="msg-label msg-user" style="text-align:right">You</span><div class="msg-bubble">${text}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'msg agent';
+  div.id = 'typing-msg';
+  div.innerHTML = `<div class="msg-bubble" style="padding:8px 12px"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-msg');
+  if (el) el.remove();
+}
+
+const MOCK_RESPONSES = [
+  { keys:['extend','3 year','longer period','36 month'],
+    response:`Updating Clause 2 — confidentiality period extended from 2 years to 3 years.\n\nRevised text:\n"This obligation shall remain in effect for a period of three (3) years from the Effective Date, or until the information enters the public domain through no breach of this Agreement, whichever is sooner."\n\nDocument incremented to v${getNextVersion()}. Audit log updated. All downstream clause references checked — no conflicts found.` },
+
+  { keys:['solicit','non-solicit','hire','recruit','poach'],
+    response:`Adding Clause 5A — Non-solicitation:\n\n"5A. Non-Solicitation. Neither party shall, during the term of this Agreement and for twelve (12) months following its termination or expiry, directly solicit, recruit, or employ any employee or contractor of the other party without prior written consent. This restriction applies to direct approaches and approaches through a third party."\n\nDocument incremented to v${getNextVersion()}. Standard Light template does not include this by default — note for legal record.` },
+
+  { keys:['effective date','date missing','add date','set date'],
+    response:`To clear the effective date flag, please enter a date in the form field above (Step 3). Once entered, the document will regenerate and the flag will be cleared automatically.\n\nIf you confirm today's date, I can note it here: ${new Date().toISOString().slice(0,10)} — but you'll need to input it in the field for the signed version.` },
+
+  { keys:['payment','net 60','net 45','invoice'],
+    response:`Note: changing payment terms from Net 30 requires CFO sign-off per Light's contract policy (policy/contracts#payment-terms).\n\nIf approved, I'd update Clause 2 of the MSA to read: "Invoices are due within [X] days of the date of issue." Light's Late Payment of Commercial Debts exposure changes with the term length — I'd recommend legal counsel review for anything beyond Net 45.` },
+
+  { keys:['jurisdiction','new york','us law','american','california','french','german','eu'],
+    response:`⚠ Jurisdiction deviation flagged.\n\nLight's standard contracts require England and Wales as the governing jurisdiction. Deviation from this is a CRITICAL flag that escalates to legal counsel.\n\nIf the counterparty has requested a different jurisdiction, this needs explicit approval from Martina Porubcova or Light's legal advisor before the contract can proceed. I've added a note to the document review trail.` },
+
+  { keys:['terminate','termination notice','30 day','notice period'],
+    response:`Termination clause confirmed: 30 days written notice, either party. This is Light's standard term.\n\nIf the counterparty has requested a longer notice period (60 or 90 days), that is acceptable. A shorter period (less than 30 days) requires legal review — it exposes Light to insufficient wind-down time for SaaS data migration.\n\nShall I update the notice period, or is this a query?` },
+
+  { keys:['liability','cap','unlimited','indemnity'],
+    response:`Current cap: fees paid in the preceding 12 months. This is Light's standard.\n\nNote: Enterprise clients sometimes push for a higher cap (e.g. 2x annual fees). This is negotiable but needs VP Finance sign-off. Unlimited liability is never acceptable in Light's contracts — I'll flag any counterparty redline attempting to remove the cap as CRITICAL.` },
+];
+
+function getNextVersion() {
+  state.versionNum++;
+  state.docVersion = 'v1.' + (state.versionNum - 1);
+  const vEl = document.getElementById('doc-version');
+  if (vEl) vEl.textContent = state.docVersion;
+  return state.docVersion;
+}
+
+function getMockResponse(msg) {
+  const lower = msg.toLowerCase();
+  for (const r of MOCK_RESPONSES) {
+    if (r.keys.some(k => lower.includes(k))) return r.response;
+  }
+  return `Understood. I've noted: "${msg.substring(0,80)}${msg.length > 80 ? '…' : ''}"\n\nTo apply this change, I'd need to identify the specific clause. Could you reference the clause number (e.g. "Clause 3") or the term you'd like to modify?\n\nAlternatively, I can do a full document scan for related language and suggest a revision. Just say "scan for [term]" to proceed.`;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const btn = document.getElementById('chat-send-btn');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  input.value = '';
+  btn.disabled = true;
+  addUserMsg(msg);
+  showTyping();
+
+  const p = DB.counterparties.find(x => x.id === state.partyId) || {};
+
+  // Try Netlify function, fall back to mock
+  let response;
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'user', content: msg }],
+        docType: state.docType,
+        counterparty: p.name || 'unknown'
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      response = data.response;
+    } else {
+      response = getMockResponse(msg);
+    }
+  } catch(e) {
+    response = getMockResponse(msg);
+  }
+
+  // Slight delay for realism
+  await new Promise(r => setTimeout(r, 600));
+  removeTyping();
+  addAgentMsg(response);
+  btn.disabled = false;
+}
+
+// ── Send step ─────────────────────────────────────────────────
+function initSend() {
+  const p = DB.counterparties.find(x => x.id === state.partyId) || {};
+  const isMSA = state.docType === 'MSA';
+  const slug = (p.name||'counterparty').toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');
+  const envId = state.docType.toLowerCase() + '_' + slug + '_' + new Date().getFullYear();
+  const firstName = p.name ? p.name.split(' ')[0] : 'there';
+  const docLabel = isMSA ? 'Master Services Agreement' : 'Non-Disclosure Agreement';
+
+  document.getElementById('ds-title').textContent = state.docType + ' — ' + (p.name||'Counterparty');
+  document.getElementById('ds-url').textContent = 'https://docusign.light.ai/envelope/' + envId;
+  document.getElementById('em-to').textContent = (p.name||'Counterparty') + ' <' + (p.email||'—') + '>';
+  document.getElementById('em-subject').textContent = docLabel + ' — action required: signature';
+
+  document.getElementById('em-body').innerHTML = `
+    <p>Dear ${firstName},</p>
+    <p style="margin-top:12px">Please find attached the <strong>${docLabel}</strong> between <strong>Light AI Ltd</strong> and <strong>${p.name||'your organisation'}</strong> for your review and signature.</p>
+    <p style="margin-top:10px">You can review and sign digitally via the secure DocuSign link below:</p>
+    <div class="email-cta">Review &amp; Sign Document</div>
+    <p style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:4px">https://docusign.light.ai/envelope/${envId}</p>
+    <p style="margin-top:12px">Should you have any questions regarding the terms, please don't hesitate to reply directly or contact me at the details below. We look forward to working together.</p>
+    <div class="email-sig">
+      Martina Porubcova<br>
+      Head of Finance &amp; Operations · Light AI Ltd<br>
+      5 New Street Square, London, EC4A 3TW<br>
+      martina@light.ai
+    </div>`;
+}
+
+function confirmSend() {
+  document.getElementById('sent-confirm').style.display = 'flex';
+  document.getElementById('send-btn').style.display = 'none';
+}
+</script>
+</body>
+</html>

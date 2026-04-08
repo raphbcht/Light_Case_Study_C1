@@ -1,0 +1,15 @@
+{
+  "name": "light-contract-automation",
+  "version": "1.0.0",
+  "description": "Agentic contract automation prototype — Light AI Ltd case study",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  }
+}
